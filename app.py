@@ -326,7 +326,9 @@ def edit_product(product_id):
     return render_template("edit_product.html", product=product)
 
 
+# CREATE TABLES WHEN APP STARTS
+create_table()
+
 # START APPLICATION
 if __name__ == "__main__":
-    create_table()
     app.run(debug=True)
