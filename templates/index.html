@@ -1,0 +1,630 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Dukaan | Business Assistant</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>🛍 Smart Dukaan</h2>
+    <p class="tagline">Your Smart Business Partner</p>
+
+    <nav>
+        <a class="active" href="/">🏠 Dashboard</a>
+        <a href="#products">📦 Products</a>
+        <a href="#sales">💰 Sales</a>
+        <a href="#inventory">📊 Inventory</a>
+        <a href="#assistant">🎤 Voice Assistant</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <p>Made for Smart Business Owners ❤️</p>
+    </div>
+</div>
+
+<main class="main-content">
+
+    <!-- HEADER -->
+    <header>
+        <div>
+            <h1>Welcome to Smart Dukaan 👋</h1>
+            <p>Manage your business easily and intelligently.</p>
+        </div>
+
+        <div class="profile">👤 Business Owner</div>
+    </header>
+
+    <!-- WELCOME -->
+    <section class="welcome-card">
+        <div>
+            <h2>Your Business, Made Smarter!</h2>
+            <p>
+                Manage products, track sales and control your
+                inventory in one place.
+            </p>
+            <a href="#assistant" class="primary-btn">
+                Try Voice Assistant
+            </a>
+        </div>
+
+        <div class="welcome-icon">🏪</div>
+    </section>
+
+    <!-- DASHBOARD STATISTICS -->
+    <section class="stats">
+
+        <div class="stat-card">
+            <span>💰</span>
+            <p>Total Sales</p>
+            <h2>₹{{ "%.2f"|format(total_sales) }}</h2>
+            <small>Total revenue recorded</small>
+        </div>
+
+        <div class="stat-card">
+            <span>📦</span>
+            <p>Total Products</p>
+            <h2>{{ total_products }}</h2>
+            <small>Products in your database</small>
+        </div>
+
+        <div class="stat-card">
+            <span>🛒</span>
+            <p>Total Orders</p>
+            <h2>{{ total_orders }}</h2>
+            <small>Recorded sales transactions</small>
+        </div>
+
+        <div class="stat-card">
+            <span>⚠️</span>
+            <p>Low Stock Items</p>
+            <h2>{{ low_stock }}</h2>
+            <small>Products with 5 or fewer items</small>
+        </div>
+
+    </section>
+
+    <!-- PRODUCT MANAGEMENT -->
+    <section class="panel product-section" id="products">
+
+        <h2>📦 Product Management</h2>
+        <p>Add new products and manage your store inventory.</p>
+
+        <!-- ADD PRODUCT FORM -->
+        <h3>➕ Add New Product</h3>
+
+        <form action="{{ url_for('add_product') }}"
+              method="POST"
+              class="sales-form">
+
+            <label for="product-name">Product Name</label>
+            <input type="text"
+                   id="product-name"
+                   name="name"
+                   placeholder="Enter product name"
+                   required>
+
+            <label for="product-category">Category</label>
+            <input type="text"
+                   id="product-category"
+                   name="category"
+                   placeholder="Example: Groceries"
+                   required>
+
+            <label for="product-price">Price (₹)</label>
+            <input type="number"
+                   id="product-price"
+                   name="price"
+                   min="0"
+                   step="0.01"
+                   placeholder="Enter price"
+                   required>
+
+            <label for="product-quantity">Quantity</label>
+            <input type="number"
+                   id="product-quantity"
+                   name="quantity"
+                   min="0"
+                   placeholder="Enter stock quantity"
+                   required>
+
+            <button type="submit">Add Product</button>
+
+        </form>
+
+<!-- PRODUCT SEARCH -->
+<h3>🔍 Search Products</h3>
+
+<form method="GET" action="{{ url_for('home') }}">
+    <input
+        type="text"
+        name="search"
+        placeholder="Enter product name..."
+        value="{{ search_query }}"
+    >
+    <button type="submit">Search</button>
+    <a href="{{ url_for('home') }}">Clear</a>
+</form>
+
+
+        <!-- CATEGORY FILTER -->
+        <h3>🔎 Filter Products by Category</h3>
+
+        <div class="category-filter">
+            <label for="category-filter">Choose Category:</label>
+
+            <select id="category-filter">
+                <option value="all">All Categories</option>
+            </select>
+        </div>
+
+        <!-- PRODUCT TABLE -->
+        <h3>Available Products</h3>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="product-table-body">
+
+    {% for product in filtered_products %}
+
+                    <tr data-category="{{ product.category }}">
+                        <td>{{ product.name }}</td>
+                        <td>{{ product.category }}</td>
+                        <td>₹{{ "%.2f"|format(product.price) }}</td>
+                        <td>{{ product.quantity }}</td>
+
+                        
+<td>
+    <a href="{{ url_for('edit_product', product_id=product.id) }}"
+       class="primary-btn">
+        Edit
+    </a>
+
+    <form action="{{ url_for('delete_product', product_id=product.id) }}"
+          method="POST"
+          style="display: inline;">
+
+        <button type="submit" class="delete-btn">
+            Delete
+        </button>
+
+    </form>
+</td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5">No products added yet.</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <p id="filter-message"></p>
+
+    </section>
+
+    <!-- OTHER FEATURES -->
+    <section class="content-grid">
+
+<!-- SALES REPORTS -->
+<div class="panel" id="sales-reports">
+
+    <h2>📊 Sales Reports</h2>
+
+    <div class="stats-container">
+
+        <div class="stat-card">
+            <h3>Today</h3>
+            <p>₹{{ "%.2f"|format(daily_sales) }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Last 7 Days</h3>
+            <p>₹{{ "%.2f"|format(weekly_sales) }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>This Month</h3>
+            <p>₹{{ "%.2f"|format(monthly_sales) }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Overall Revenue</h3>
+            <p>₹{{ "%.2f"|format(total_sales) }}</p>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- BEST-SELLING PRODUCTS -->
+<div class="panel" id="best-selling">
+
+    <h2>🏆 Best-Selling Products</h2>
+
+    {% if best_selling %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Product Name</th>
+                    <th>Quantity Sold</th>
+                    <th>Total Revenue</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for product in best_selling %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ product.product_name }}</td>
+                        <td>{{ product.total_quantity }}</td>
+                        <td>₹{{ "%.2f"|format(product.total_revenue) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% else %}
+
+        <p>No sales recorded yet.</p>
+
+    {% endif %}
+
+</div>
+
+
+        <!-- SALES MANAGEMENT -->
+        <div class="panel sales-section" id="sales">
+
+            <h2>💰 Sales Management</h2>
+            <p>Record a sale and automatically update your stock.</p>
+
+            <form action="{{ url_for('record_sale') }}"
+                  method="POST"
+                  class="sales-form">
+
+                <label for="sale-product">Select Product</label>
+
+                <select name="product_id"
+                        id="sale-product"
+                        required>
+
+                    <option value="">Choose a product</option>
+
+                    {% for product in products %}
+
+                    <option
+                        value="{{ product.id }}"
+                        data-price="{{ product.price }}"
+                        data-stock="{{ product.quantity }}"
+                        {% if product.quantity == 0 %}disabled{% endif %}>
+
+                        {{ product.name }}
+                        - ₹{{ "%.2f"|format(product.price) }}
+                        (Stock: {{ product.quantity }})
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <label for="sale-quantity">Quantity</label>
+
+                <input type="number"
+                       name="quantity"
+                       id="sale-quantity"
+                       min="1"
+                       placeholder="Enter quantity"
+                       required>
+
+                <div class="sale-total">
+                    <span>Total Amount</span>
+                    <h2 id="sale-total">₹0.00</h2>
+                </div>
+
+                <button type="submit">Record Sale</button>
+
+            </form>
+
+            <!-- SALES HISTORY -->
+            <h3>📋 Sales History</h3>
+
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Total</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for sale in sales %}
+
+                        <tr>
+                            <td>{{ sale.product_name }}</td>
+                            <td>{{ sale.quantity }}</td>
+                            <td>₹{{ "%.2f"|format(sale.unit_price) }}</td>
+                            <td>₹{{ "%.2f"|format(sale.total_price) }}</td>
+                            <td>{{ sale.sale_date }}</td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5">No sales recorded yet.</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </div>
+
+        
+<!-- INVENTORY MANAGEMENT -->
+<div class="panel" id="inventory">
+
+    <h2>📊 Inventory Management</h2>
+
+    <p>Monitor your products and low-stock items.</p>
+
+    <h3>⚠️ Low Stock Products</h3>
+
+    {% set low_stock_products = products | selectattr("quantity", "le", 5) | list %}
+
+    {% if low_stock_products %}
+
+        <ul class="low-stock-list">
+            {% for product in low_stock_products %}
+                <li class="low-stock-alert">
+                    ⚠️ <strong>{{ product.name }}</strong>
+                    - Only {{ product.quantity }} left!
+                    <span> Please restock soon.</span>
+                </li>
+            {% endfor %}
+        </ul>
+
+    {% else %}
+
+        <p class="success-message">
+            ✅ All products have sufficient stock!
+        </p>
+
+    {% endif %}
+
+</div>
+
+        <!-- VOICE ASSISTANT -->
+        <div class="panel" id="assistant">
+
+            <h2>🎤 Voice Assistant</h2>
+
+            <p>Talk to your Smart Dukaan assistant.</p>
+
+            <button class="voice-btn" onclick="startVoice()">
+                🎙 Start Speaking
+            </button>
+
+            <p id="voice-result">
+                Your voice command will appear here.
+            </p>
+
+        </div>
+
+    </section>
+
+    <footer>
+        © 2026 Smart Dukaan | Your Voice Business Assistant
+    </footer>
+
+</main>
+
+<script>
+
+// GENERAL MESSAGE
+function showMessage(section) {
+    alert(section + " module will be developed next!");
+}
+
+
+// VOICE ASSISTANT
+function startVoice() {
+
+    const result = document.getElementById("voice-result");
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        result.textContent =
+            "Speech recognition is not supported in this browser. Try Chrome.";
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = "en-IN";
+    recognition.interimResults = false;
+
+    result.textContent = "Listening... Speak now!";
+
+    recognition.onresult = function(event) {
+
+        const command = event.results[0][0].transcript;
+
+        result.textContent = "You said: " + command;
+
+    };
+
+    recognition.onerror = function() {
+
+        result.textContent =
+            "Could not recognize speech. Please try again.";
+
+    };
+
+    recognition.start();
+
+}
+
+
+// AUTOMATIC PRICE CALCULATION
+const saleProduct = document.getElementById("sale-product");
+const saleQuantity = document.getElementById("sale-quantity");
+const saleTotal = document.getElementById("sale-total");
+
+
+function calculateSaleTotal() {
+
+    const selected =
+        saleProduct.options[saleProduct.selectedIndex];
+
+    const price = Number(selected.dataset.price || 0);
+    const stock = Number(selected.dataset.stock || 0);
+    const quantity = Number(saleQuantity.value || 0);
+
+    if (quantity > stock && quantity > 0) {
+        saleTotal.textContent = "Insufficient stock!";
+        return;
+    }
+
+    saleTotal.textContent =
+        "₹" + (price * quantity).toFixed(2);
+
+}
+
+
+if (saleProduct && saleQuantity && saleTotal) {
+
+    saleProduct.addEventListener(
+        "change",
+        calculateSaleTotal
+    );
+
+    saleQuantity.addEventListener(
+        "input",
+        calculateSaleTotal
+    );
+
+}
+
+
+// CATEGORY-WISE PRODUCT FILTERING
+const categoryFilter =
+    document.getElementById("category-filter");
+
+const productRows =
+    document.querySelectorAll("#product-table-body tr[data-category]");
+
+const filterMessage =
+    document.getElementById("filter-message");
+
+
+// Automatically collect available categories
+if (categoryFilter) {
+
+    const categories = new Set();
+
+    productRows.forEach(function(row) {
+
+        const category = row.dataset.category.trim();
+
+        if (category) {
+            categories.add(category);
+        }
+
+    });
+
+    categories.forEach(function(category) {
+
+        const option = document.createElement("option");
+
+        option.value = category.toLowerCase();
+        option.textContent = category;
+
+        categoryFilter.appendChild(option);
+
+    });
+
+
+    // Filter products when category changes
+    categoryFilter.addEventListener("change", function() {
+
+        const selectedCategory = categoryFilter.value;
+
+        let visibleCount = 0;
+
+        productRows.forEach(function(row) {
+
+            const rowCategory =
+                row.dataset.category.trim().toLowerCase();
+
+            if (
+                selectedCategory === "all" ||
+                rowCategory === selectedCategory
+            ) {
+
+                row.style.display = "";
+                visibleCount++;
+
+            } else {
+
+                row.style.display = "none";
+
+            }
+
+        });
+
+        if (filterMessage) {
+
+            filterMessage.textContent =
+                visibleCount + " product(s) found.";
+
+        }
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>
+
