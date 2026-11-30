@@ -1,10 +1,14 @@
 
+
 from flask import Flask, render_template, request, redirect, url_for
 import sqlite3
+import os
 
 app = Flask(__name__)
 
-DATABASE = "smart_dukaan.db"
+# DATABASE LOCATION
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATABASE = os.path.join(BASE_DIR, "smart_dukaan.db")
 
 
 # DATABASE CONNECTION
@@ -44,6 +48,10 @@ def create_table():
     conn.close()
 
 
+# IMPORTANT: CREATE TABLES WHEN APP STARTS
+create_table()
+
+
 # HOME / DASHBOARD / PRODUCT SEARCH
 @app.route("/")
 def home():
@@ -52,13 +60,11 @@ def home():
 
     conn = get_db()
 
-    # Get ALL products
     products = conn.execute("""
         SELECT * FROM products
         ORDER BY id DESC
     """).fetchall()
 
-    # Search products by name
     if search_query:
         filtered_products = conn.execute("""
             SELECT * FROM products
@@ -68,19 +74,16 @@ def home():
     else:
         filtered_products = products
 
-    # Total products
     total_products = conn.execute("""
         SELECT COUNT(*) FROM products
     """).fetchone()[0]
 
-    # Daily sales (today)
     daily_sales = conn.execute("""
         SELECT COALESCE(SUM(total_price), 0)
         FROM sales
         WHERE DATE(sale_date) = DATE('now', 'localtime')
     """).fetchone()[0]
 
-    # Weekly sales (last 7 days)
     weekly_sales = conn.execute("""
         SELECT COALESCE(SUM(total_price), 0)
         FROM sales
@@ -88,7 +91,6 @@ def home():
         AND DATE(sale_date) <= DATE('now', 'localtime')
     """).fetchone()[0]
 
-    # Monthly sales (current month)
     monthly_sales = conn.execute("""
         SELECT COALESCE(SUM(total_price), 0)
         FROM sales
@@ -96,30 +98,25 @@ def home():
         = strftime('%Y-%m', 'now', 'localtime')
     """).fetchone()[0]
 
-    # Low stock count
     low_stock = conn.execute("""
         SELECT COUNT(*) FROM products
         WHERE quantity <= 5
     """).fetchone()[0]
 
-    # Total sales amount
     total_sales = conn.execute("""
         SELECT COALESCE(SUM(total_price), 0)
         FROM sales
     """).fetchone()[0]
 
-    # Total orders
     total_orders = conn.execute("""
         SELECT COUNT(*) FROM sales
     """).fetchone()[0]
 
-    # Sales history
     sales = conn.execute("""
         SELECT * FROM sales
         ORDER BY sale_date DESC
     """).fetchall()
 
-    # Best-selling products
     best_selling = conn.execute("""
         SELECT
             product_name,
@@ -131,7 +128,6 @@ def home():
         LIMIT 5
     """).fetchall()
 
-    # IMPORTANT: Close database AFTER all queries
     conn.close()
 
     return render_template(
@@ -238,7 +234,6 @@ def record_sale():
         unit_price = product["price"]
         total_price = unit_price * quantity
 
-        # Save sale
         conn.execute("""
             INSERT INTO sales (
                 product_id,
@@ -256,7 +251,6 @@ def record_sale():
             total_price
         ))
 
-        # Reduce stock automatically
         conn.execute("""
             UPDATE products
             SET quantity = quantity - ?
@@ -325,5 +319,4 @@ def edit_product(product_id):
 
 # START APPLICATION
 if __name__ == "__main__":
-    create_table()
     app.run(debug=True)
