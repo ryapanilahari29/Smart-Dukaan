@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Dukaan - Import Data</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 420px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #222;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            margin-top: 8px;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 24px;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .warning {
+            color: #b45309;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h2>Smart Dukaan Data Import</h2>
+
+    <form action="/admin/import-data" method="POST"
+          enctype="multipart/form-data">
+
+        <label>Import Password</label>
+        <input type="password" name="secret" required>
+
+        <label>Products CSV File</label>
+        <input type="file" name="products_file"
+               accept=".csv" required>
+
+        <label>Sales CSV File</label>
+        <input type="file" name="sales_file"
+               accept=".csv" required>
+
+        <button type="submit">Import My Data</button>
+
+    </form>
+
+    <p class="warning">
+        Warning: Importing replaces the existing online products
+        and sales records.
+    </p>
+
+</div>
+
+</body>
+</html>
